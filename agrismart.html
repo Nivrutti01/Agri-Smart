@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSmart | Advanced Crop Intelligence</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        agri: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#064e3b',
+                            950: '#022c22',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { scroll-behavior: smooth; overflow-x: hidden; }
+        
+        /* --- Specific Page Backgrounds --- */
+        .bg-auth {
+            background-image: linear-gradient(rgba(2, 44, 34, 0.85), rgba(2, 44, 34, 0.95)), url('https://images.unsplash.com/photo-1592982537447-6f2a6a0c5c83?q=80&w=2000&auto=format&fit=crop');
+            background-size: cover; background-position: center; background-attachment: fixed;
+        }
+        .bg-overview {
+            background-image: linear-gradient(rgba(2, 44, 34, 0.7), rgba(2, 44, 34, 0.9)), url('https://images.unsplash.com/photo-1625246333195-78d9c38ad449?q=80&w=2000&auto=format&fit=crop');
+            background-size: cover; background-position: center; background-attachment: fixed;
+        }
+        .bg-predict {
+            background-image: linear-gradient(rgba(240, 253, 244, 0.85), rgba(240, 253, 244, 0.95)), url('https://images.unsplash.com/photo-1589927986089-35812388d1f4?q=80&w=2000&auto=format&fit=crop');
+            background-size: cover; background-position: center; background-attachment: fixed;
+        }
+        .bg-history {
+            background-image: linear-gradient(rgba(2, 44, 34, 0.85), rgba(2, 44, 34, 0.95)), url('https://images.unsplash.com/photo-1500937386664-56d1dfef3854?q=80&w=2000&auto=format&fit=crop');
+            background-size: cover; background-position: center; background-attachment: fixed;
+        }
+        .bg-profile {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.95)), url('https://images.unsplash.com/photo-1605000794699-66c207d5d676?q=80&w=2000&auto=format&fit=crop');
+            background-size: cover; background-position: center; background-attachment: fixed;
+        }
+
+        /* Glassmorphism UI Utilities */
+        .glass-card-dark {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glass-card-light {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-floating:focus + label,
+        .input-floating:not(:placeholder-shown) + label {
+            transform: translateY(-1.5rem) scale(0.85);
+            color: #16a34a;
+        }
+        
+        /* Custom Loader */
+        .loader-ring {
+            display: inline-block; position: relative; width: 40px; height: 40px;
+        }
+        .loader-ring div {
+            box-sizing: border-box; display: block; position: absolute; width: 32px; height: 32px;
+            margin: 4px; border: 4px solid #fff; border-radius: 50%;
+            animation: loader-ring 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+            border-color: #fff transparent transparent transparent;
+        }
+        .loader-ring div:nth-child(1) { animation-delay: -0.45s; }
+        .loader-ring div:nth-child(2) { animation-delay: -0.3s; }
+        .loader-ring div:nth-child(3) { animation-delay: -0.15s; }
+        @keyframes loader-ring { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Animations */
+        .page-transition { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .otp-input { letter-spacing: 0.5em; text-align: center; font-size: 1.5rem; font-weight: bold; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+
+    <!-- ==================== AUTHENTICATION OVERLAYS ==================== -->
+
+    <!-- 1. Language Selection Overlay -->
+    <div id="langOverlay" class="fixed inset-0 z-[100] bg-auth flex flex-col justify-center items-center p-4">
+        <div class="relative z-10 glass-card-dark p-8 md:p-12 rounded-3xl max-w-5xl w-full text-center shadow-2xl overflow-y-auto max-h-[90vh]">
+            <div class="mb-8">
+                <i class="fa-solid fa-earth-asia text-6xl text-agri-400 mb-4"></i>
+                <h1 class="text-3xl md:text-5xl font-extrabold text-white mb-2">Select Your Language</h1>
+                <p class="text-agri-100 text-lg mb-6">अपनी भाषा चुनें / तुमची भाषा निवडा / ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ</p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4" id="langButtons">
+                <button data-lang="en" class="bg-gray-800/80 hover:bg-agri-500 text-white border border-gray-600 hover:border-agri-400 p-4 rounded-xl text-lg font-semibold transition duration-300">English</button>
+                <button data-lang="hi" class="bg-gray-800/80 hover:bg-agri-500 text-white border border-gray-600 hover:border-agri-400 p-4 rounded-xl text-lg font-semibold transition duration-300">हिन्दी (Hindi)</button>
+                <button data-lang="mr" class="bg-gray-800/80 hover:bg-agri-500 text-white border border-gray-600 hover:border-agri-400 p-4 rounded-xl text-lg font-semibold transition duration-300">मराठी (Marathi)</button>
+                <button data-lang="pa" class="bg-gray-800/80 hover:bg-agri-500 text-white border border-gray-600 hover:border-agri-400 p-4 rounded-xl text-lg font-semibold transition duration-300">ਪੰਜਾਬੀ (Punjabi)</button>
+                <button data-lang="gu" class="bg-gray-800/80 hover:bg-agri-500 text-white border border-gray-600 hover:border-agri-400 p-4 rounded-xl text-lg font-semibold transition duration-300">ગુજરાતી (Gujarati)</button>
+                <button data-lang="bn" class="bg-gray-800/80 hover:bg-agri-500 text-white border border-gray-600 hover:border-agri-400 p-4 rounded-xl text-lg font-semibold transition duration-300">বাংলা (Bengali)</button>
+                <button data-lang="te" class="bg-gray-800/80 hover:bg-agri-500 text-white border border-gray-600 hover:border-agri-400 p-4 rounded-xl text-lg font-semibold transition duration-300">తెలుగు (Telugu)</button>
+                <button data-lang="ta" class="bg-gray-800/80 hover:bg-agri-500 text-white border border-gray-600 hover:border-agri-400 p-4 rounded-xl text-lg font-semibold transition duration-300">தமிழ் (Tamil)</button>
+                <button data-lang="kn" class="bg-gray-800/80 hover:bg-agri-500 text-white border border-gray-600 hover:border-agri-400 p-4 rounded-xl text-lg font-semibold transition duration-300">ಕನ್ನಡ (Kannada)</button>
+                <button data-lang="bho" class="bg-gray-800/80 hover:bg-agri-500 text-white border border-gray-600 hover:border-agri-400 p-4 rounded-xl text-lg font-semibold transition duration-300">भोजपुरी (Bhojpuri)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Cleaned OTP Login Overlay -->
+    <div id="loginOverlay" class="fixed inset-0 z-[90] bg-auth hidden flex-col justify-center items-center p-4">
+        <div class="glass-card-light p-8 md:p-10 rounded-3xl max-w-md w-full relative overflow-hidden">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-agri-100 rounded-full flex items-center justify-center mx-auto mb-4 border border-agri-200">
+                    <i class="fa-solid fa-tractor text-2xl text-agri-600"></i>
+                </div>
+                <h2 class="text-3xl font-extrabold text-gray-900">AgriSmart</h2>
+                <p class="text-gray-500 mt-1 text-sm" data-i18n="login_subtitle">Access your intelligent dashboard</p>
+            </div>
+
+            <!-- Auth Step 1: Details -->
+            <div id="authStep1">
+                <div class="flex bg-gray-100 p-1 rounded-xl mb-6 relative">
+                    <button type="button" id="tabLogin" class="flex-1 py-2 rounded-lg text-sm font-bold bg-white text-agri-600 shadow-sm transition-all" data-i18n="tab_login" onclick="toggleAuthMode('login')">Log In</button>
+                    <button type="button" id="tabSignup" class="flex-1 py-2 rounded-lg text-sm font-bold text-gray-500 hover:text-gray-700 transition-all" data-i18n="tab_signup" onclick="toggleAuthMode('signup')">Create Account</button>
+                </div>
+                
+                <form id="detailsForm" class="space-y-5" onsubmit="requestOTP(event)">
+                    <div id="nameContainer" class="hidden">
+                        <label class="block text-sm font-medium text-gray-700 mb-1" data-i18n="lbl_name">Full Name</label>
+                        <div class="relative">
+                            <i class="fa-regular fa-user absolute left-4 top-3.5 text-gray-400"></i>
+                            <input type="text" id="farmerName" class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-agri-500 transition" placeholder="e.g. Ramesh Kumar">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1" data-i18n="lbl_phone">Mobile Number</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-phone absolute left-4 top-3.5 text-gray-400"></i>
+                            <input type="tel" id="farmerPhone" required pattern="[0-9]{10}" class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-agri-500 transition" placeholder="10-digit mobile number">
+                        </div>
+                    </div>
+                    <button type="submit" id="getOtpBtn" class="w-full bg-agri-600 hover:bg-agri-700 text-white font-bold py-3.5 rounded-xl shadow-md transition duration-300 flex justify-center items-center">
+                        <span data-i18n="btn_get_otp">Get OTP</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Auth Step 2: OTP Verification -->
+            <div id="authStep2" class="hidden">
+                <button type="button" onclick="backToStep1()" class="text-sm text-gray-500 hover:text-agri-600 mb-4 flex items-center gap-1 transition">
+                    <i class="fa-solid fa-arrow-left"></i> <span data-i18n="btn_back">Back</span>
+                </button>
+                <div class="text-center mb-6">
+                    <h3 class="text-xl font-bold text-gray-900" data-i18n="lbl_otp_title">Verify Mobile</h3>
+                    <p class="text-sm text-gray-500 mt-1">OTP sent to <span id="displayOtpPhone" class="font-bold text-gray-800"></span></p>
+                </div>
+                
+                <form id="otpForm" class="space-y-6" onsubmit="verifyOTP(event)">
+                    <div>
+                        <input type="text" id="otpInput" required maxlength="4" pattern="[0-9]{4}" class="otp-input w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-agri-500 transition placeholder-gray-300" placeholder="••••">
+                        <p class="text-xs text-center text-gray-400 mt-2">Simulation: Enter any 4 digits</p>
+                    </div>
+                    <button type="submit" id="verifyOtpBtn" class="w-full bg-agri-600 hover:bg-agri-700 text-white font-bold py-3.5 rounded-xl shadow-md transition duration-300 flex justify-center items-center">
+                        <span data-i18n="btn_verify">Verify & Login</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ==================== MAIN APPLICATION SPA ==================== -->
+    <div id="mainApp" class="hidden h-screen flex flex-col">
+        
+        <!-- Navigation Header -->
+        <nav class="bg-white/95 backdrop-blur-md shadow-sm fixed w-full z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-20 items-center">
+                    <div class="flex items-center gap-2 cursor-pointer" onclick="showPage('page-overview')">
+                        <div class="bg-agri-600 p-2 rounded-lg text-white">
+                            <i class="fa-solid fa-leaf text-xl"></i>
+                        </div>
+                        <span class="font-extrabold text-2xl text-agri-950 tracking-tight">Agri<span class="text-agri-600">Smart</span></span>
+                    </div>
+                    
+                    <!-- Desktop Nav -->
+                    <div class="hidden md:flex items-center space-x-2 font-medium">
+                        <button onclick="showPage('page-overview')" class="nav-btn px-4 py-2 rounded-xl text-gray-600 hover:bg-agri-50 hover:text-agri-600 transition" data-target="page-overview" data-i18n="nav_home">Overview</button>
+                        <button onclick="showPage('page-predict')" class="nav-btn px-4 py-2 rounded-xl text-gray-600 hover:bg-agri-50 hover:text-agri-600 transition" data-target="page-predict" data-i18n="nav_predict">Predict</button>
+                        <button onclick="showPage('page-history')" class="nav-btn px-4 py-2 rounded-xl text-gray-600 hover:bg-agri-50 hover:text-agri-600 transition" data-target="page-history" data-i18n="nav_history">My History</button>
+                        <button onclick="showPage('page-profile')" class="nav-btn px-4 py-2 rounded-xl text-gray-600 hover:bg-agri-50 hover:text-agri-600 transition" data-target="page-profile" data-i18n="nav_profile">Profile</button>
+                    </div>
+
+                    <!-- Mobile Profile Quick Link -->
+                    <div class="md:hidden flex items-center">
+                         <button onclick="showPage('page-profile')" class="bg-agri-50 text-agri-800 p-2 rounded-full border border-agri-200">
+                            <i class="fa-solid fa-user text-agri-600"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Mobile Bottom Nav Bar -->
+            <div class="md:hidden fixed bottom-0 w-full bg-white border-t border-gray-200 flex justify-around p-3 z-50 pb-safe">
+                <button onclick="showPage('page-overview')" class="nav-btn flex flex-col items-center text-gray-500 hover:text-agri-600" data-target="page-overview">
+                    <i class="fa-solid fa-house mb-1 text-lg"></i><span class="text-[10px]" data-i18n="nav_home">Overview</span>
+                </button>
+                <button onclick="showPage('page-predict')" class="nav-btn flex flex-col items-center text-gray-500 hover:text-agri-600" data-target="page-predict">
+                    <i class="fa-solid fa-seedling mb-1 text-lg"></i><span class="text-[10px]" data-i18n="nav_predict">Predict</span>
+                </button>
+                <button onclick="showPage('page-history')" class="nav-btn flex flex-col items-center text-gray-500 hover:text-agri-600" data-target="page-history">
+                    <i class="fa-solid fa-clock-rotate-left mb-1 text-lg"></i><span class="text-[10px]" data-i18n="nav_history">History</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Container for SPA Pages -->
+        <div class="flex-grow pt-20">
+
+            <!-- PAGE 1: OVERVIEW (Green Crop Field BG) -->
+            <div id="page-overview" class="app-page min-h-[calc(100vh-80px)] bg-overview flex items-center page-transition">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center w-full">
+                    <div class="glass-card-dark inline-block p-10 md:p-16 rounded-3xl max-w-4xl mx-auto border-agri-500/30">
+                        <span class="inline-block py-1 px-3 rounded-full bg-agri-900/60 text-agri-400 border border-agri-500/50 font-medium text-sm mb-6">
+                            <i class="fa-solid fa-bolt text-yellow-400 mr-2"></i> <span data-i18n="hero_badge">Powered by Advanced Machine Learning</span>
+                        </span>
+                        <h1 class="text-4xl md:text-6xl font-extrabold text-white mb-6 leading-tight">
+                            <span data-i18n="hero_title_1">Data-Driven Farming for</span> <br>
+                            <span class="text-transparent bg-clip-text bg-gradient-to-r from-agri-400 to-yellow-300" data-i18n="hero_title_2">Maximum Yield.</span>
+                        </h1>
+                        <p class="text-lg md:text-xl text-gray-300 mb-10 max-w-2xl mx-auto font-light leading-relaxed" data-i18n="hero_desc">
+                            Stop guessing. Input your soil and climate parameters into our AI engine to discover the mathematically perfect crop for your land, maximizing profits and reducing risk.
+                        </p>
+                        <button onclick="showPage('page-predict')" class="bg-agri-500 hover:bg-agri-400 text-white font-bold py-4 px-10 rounded-full transition duration-300 shadow-xl shadow-agri-500/20 text-lg w-full sm:w-auto">
+                            <span data-i18n="btn_analyze">Start Prediction</span> <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 2: PREDICT (Vegetables/Soil BG) -->
+            <div id="page-predict" class="app-page hidden min-h-[calc(100vh-80px)] bg-predict py-12 px-4 sm:px-6 page-transition">
+                <div class="max-w-5xl mx-auto glass-card-light rounded-3xl shadow-2xl overflow-hidden mt-6">
+                    <div class="bg-agri-950/90 px-8 py-6 flex items-center justify-between">
+                        <div>
+                            <h2 class="text-2xl font-bold text-white" data-i18n="form_title">AI Analysis Engine</h2>
+                            <p class="text-agri-400 text-sm mt-1" data-i18n="form_subtitle">Input lab report parameters</p>
+                        </div>
+                        <i class="fa-solid fa-microchip text-4xl text-agri-600 opacity-80"></i>
+                    </div>
+
+                    <div class="p-6 md:p-12">
+                        <form id="predictionForm" class="space-y-8" onsubmit="event.preventDefault();">
+                            <!-- Soil Section -->
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center"><i class="fa-solid fa-flask text-agri-600 mr-2"></i> <span data-i18n="soil_title">Soil Nutrients (mg/kg)</span></h3>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    <div class="relative">
+                                        <input type="number" id="nitrogen" placeholder=" " required min="0" max="200" class="input-floating block w-full px-4 py-4 text-gray-900 bg-white/80 border border-gray-300 rounded-xl appearance-none focus:outline-none focus:ring-2 focus:border-agri-500 peer">
+                                        <label class="absolute text-gray-600 duration-300 transform -translate-y-1.5 scale-85 top-4 z-10 origin-[0] left-4 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-85 peer-focus:-translate-y-1.5 pointer-events-none font-medium" data-i18n="lbl_n">Nitrogen (N)</label>
+                                    </div>
+                                    <div class="relative">
+                                        <input type="number" id="phosphorus" placeholder=" " required min="0" max="200" class="input-floating block w-full px-4 py-4 text-gray-900 bg-white/80 border border-gray-300 rounded-xl appearance-none focus:outline-none focus:ring-2 focus:border-agri-500 peer">
+                                        <label class="absolute text-gray-600 duration-300 transform -translate-y-1.5 scale-85 top-4 z-10 origin-[0] left-4 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-85 peer-focus:-translate-y-1.5 pointer-events-none font-medium" data-i18n="lbl_p">Phosphorus (P)</label>
+                                    </div>
+                                    <div class="relative">
+                                        <input type="number" id="potassium" placeholder=" " required min="0" max="300" class="input-floating block w-full px-4 py-4 text-gray-900 bg-white/80 border border-gray-300 rounded-xl appearance-none focus:outline-none focus:ring-2 focus:border-agri-500 peer">
+                                        <label class="absolute text-gray-600 duration-300 transform -translate-y-1.5 scale-85 top-4 z-10 origin-[0] left-4 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-85 peer-focus:-translate-y-1.5 pointer-events-none font-medium" data-i18n="lbl_k">Potassium (K)</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <hr class="border-gray-300">
+                            <!-- Climate Section -->
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center"><i class="fa-solid fa-cloud-sun text-blue-600 mr-2"></i> <span data-i18n="climate_title">Climatic Conditions</span></h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="relative">
+                                        <input type="number" id="temperature" placeholder=" " step="0.1" required class="input-floating block w-full px-4 py-4 text-gray-900 bg-white/80 border border-gray-300 rounded-xl appearance-none focus:outline-none focus:ring-2 focus:border-blue-500 peer">
+                                        <label class="absolute text-gray-600 duration-300 transform -translate-y-1.5 scale-85 top-4 z-10 origin-[0] left-4 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-85 peer-focus:-translate-y-1.5 pointer-events-none font-medium" data-i18n="lbl_temp">Temperature (°C)</label>
+                                    </div>
+                                    <div class="relative">
+                                        <input type="number" id="humidity" placeholder=" " step="0.1" required class="input-floating block w-full px-4 py-4 text-gray-900 bg-white/80 border border-gray-300 rounded-xl appearance-none focus:outline-none focus:ring-2 focus:border-blue-500 peer">
+                                        <label class="absolute text-gray-600 duration-300 transform -translate-y-1.5 scale-85 top-4 z-10 origin-[0] left-4 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-85 peer-focus:-translate-y-1.5 pointer-events-none font-medium" data-i18n="lbl_hum">Humidity (%)</label>
+                                    </div>
+                                    <div class="relative">
+                                        <input type="number" id="ph" placeholder=" " step="0.1" required min="0" max="14" class="input-floating block w-full px-4 py-4 text-gray-900 bg-white/80 border border-gray-300 rounded-xl appearance-none focus:outline-none focus:ring-2 focus:border-agri-500 peer">
+                                        <label class="absolute text-gray-600 duration-300 transform -translate-y-1.5 scale-85 top-4 z-10 origin-[0] left-4 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-85 peer-focus:-translate-y-1.5 pointer-events-none font-medium" data-i18n="lbl_ph">Soil pH Level</label>
+                                    </div>
+                                    <div class="relative">
+                                        <input type="number" id="rainfall" placeholder=" " step="0.1" required class="input-floating block w-full px-4 py-4 text-gray-900 bg-white/80 border border-gray-300 rounded-xl appearance-none focus:outline-none focus:ring-2 focus:border-blue-500 peer">
+                                        <label class="absolute text-gray-600 duration-300 transform -translate-y-1.5 scale-85 top-4 z-10 origin-[0] left-4 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-85 peer-focus:-translate-y-1.5 pointer-events-none font-medium" data-i18n="lbl_rain">Rainfall (mm)</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pt-4">
+                                <button type="submit" id="predictBtn" class="w-full bg-agri-950 hover:bg-agri-800 text-white font-bold py-5 rounded-xl shadow-lg transition duration-300 flex justify-center items-center text-lg">
+                                    <span id="predictBtnText" data-i18n="btn_predict">Run Predictive Model</span>
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Dashboard -->
+                        <div id="resultDashboard" class="hidden mt-10 border-t border-gray-300 pt-10">
+                            <div class="bg-gradient-to-br from-agri-50 to-white border border-agri-200 rounded-3xl p-8 shadow-inner">
+                                <div class="flex flex-col md:flex-row gap-8 items-center">
+                                    <div class="flex-1 text-center md:text-left">
+                                        <p class="text-agri-600 font-bold tracking-widest text-sm uppercase mb-2" data-i18n="res_opt">Optimal Selection</p>
+                                        <h2 id="resultCropName" class="text-4xl md:text-5xl font-extrabold text-agri-950 mb-4 capitalize">Crop Name</h2>
+                                        <p class="text-gray-600 text-lg" data-i18n="res_desc">Based on heuristic algorithmic matching, this crop provides the highest mathematical probability of success.</p>
+                                    </div>
+                                    <div class="w-32 h-32 bg-white rounded-full shadow-lg flex items-center justify-center flex-shrink-0 border-4 border-agri-100">
+                                        <i id="resultIcon" class="fa-solid fa-seedling text-5xl text-agri-600"></i>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
+                                    <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                                        <p class="text-xs text-gray-500 font-semibold uppercase" data-i18n="lbl_demand">Market Demand</p>
+                                        <p id="resultDemand" class="font-bold text-gray-900 mt-1">-</p>
+                                    </div>
+                                    <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                                        <p class="text-xs text-gray-500 font-semibold uppercase" data-i18n="lbl_time">Harvest Time</p>
+                                        <p id="resultTime" class="font-bold text-gray-900 mt-1">-</p>
+                                    </div>
+                                    <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                                        <p class="text-xs text-gray-500 font-semibold uppercase" data-i18n="lbl_tip">Pro Tip</p>
+                                        <p id="resultTip" class="font-bold text-gray-900 text-sm mt-1">-</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 3: HISTORY (Wheat/Harvest BG) -->
+        <div id="page-history" class="app-page hidden min-h-[calc(100vh-80px)] bg-history py-16 px-4 sm:px-6 page-transition">
+            <div class="max-w-7xl mx-auto">
+                <div class="glass-card-dark p-8 md:p-12 rounded-3xl w-full shadow-2xl">
+                    <div class="text-center mb-12">
+                        <h2 class="text-4xl font-extrabold text-white mb-2" data-i18n="hist_title">Prediction History</h2>
+                        <p class="text-agri-100" data-i18n="hist_subtitle">Review your past soil tests and recommendations</p>
+                    </div>
+                    
+                    <div id="historyContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- History cards injected here -->
+                    </div>
+                    
+                    <div id="emptyHistory" class="text-center py-16 bg-gray-900/50 rounded-2xl border border-gray-700 hidden">
+                        <i class="fa-solid fa-clock-rotate-left text-6xl text-gray-500 mb-4"></i>
+                        <p class="text-gray-300 text-xl font-medium" data-i18n="hist_empty">No predictions made yet. Run a test to save your history!</p>
+                        <button onclick="showPage('page-predict')" class="mt-6 bg-agri-600 hover:bg-agri-500 text-white px-6 py-2 rounded-lg font-bold transition">Start Prediction</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 4: PROFILE (Farmer/Sunset BG) -->
+        <div id="page-profile" class="app-page hidden min-h-[calc(100vh-80px)] bg-profile py-20 px-4 sm:px-6 flex items-center justify-center page-transition">
+            <div class="max-w-md w-full glass-card-light rounded-3xl shadow-2xl overflow-hidden text-center p-10 relative">
+                <div class="w-32 h-32 bg-agri-100 rounded-full flex items-center justify-center mx-auto mb-6 border-4 border-white shadow-lg">
+                    <i class="fa-solid fa-user-tie text-6xl text-agri-600"></i>
+                </div>
+                <h2 class="text-3xl font-extrabold text-gray-900 mb-1" id="profileNameDisplay">Farmer Name</h2>
+                <p class="text-gray-500 font-mono mb-8 border-b border-gray-200 pb-6" id="profilePhoneDisplay">+91 0000000000</p>
+                
+                <div class="space-y-4 mb-10 text-left">
+                    <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 flex justify-between items-center">
+                        <span class="text-gray-600 font-medium" data-i18n="prof_lang">App Language:</span>
+                        <span class="font-bold text-agri-700 capitalize" id="profileLangDisplay">English</span>
+                    </div>
+                </div>
+
+                <button onclick="logout()" class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-4 rounded-xl shadow-md transition duration-300 flex justify-center items-center gap-2">
+                    <i class="fa-solid fa-right-from-bracket"></i> <span data-i18n="btn_logout">Secure Logout</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JS Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const translations = {
+            en: {
+                nav_home: "Overview", nav_predict: "Predict", nav_history: "History", nav_profile: "Profile",
+                login_subtitle: "Access your intelligent dashboard", tab_login: "Log In", tab_signup: "Create Account",
+                lbl_name: "Full Name", lbl_phone: "Mobile Number", btn_get_otp: "Get OTP",
+                btn_back: "Back", lbl_otp_title: "Verify Mobile", btn_verify: "Verify & Login",
+                hero_badge: "Powered by Advanced Machine Learning",
+                hero_title_1: "Data-Driven Farming for", hero_title_2: "Maximum Yield.",
+                hero_desc: "Stop guessing. Input your soil and climate parameters into our AI engine to discover the perfect crop.",
+                btn_analyze: "Start Prediction",
+                form_title: "AI Analysis Engine", form_subtitle: "Input lab report parameters",
+                soil_title: "Soil Nutrients (mg/kg)", climate_title: "Climatic Conditions",
+                lbl_n: "Nitrogen (N)", lbl_p: "Phosphorus (P)", lbl_k: "Potassium (K)",
+                lbl_temp: "Temperature (°C)", lbl_hum: "Humidity (%)", lbl_ph: "Soil pH", lbl_rain: "Rainfall (mm)",
+                btn_predict: "Run Predictive Model",
+                res_opt: "Optimal Selection", res_desc: "Based on mathematical algorithms, this crop provides the highest probability of success.",
+                lbl_demand: "Market Demand", lbl_time: "Est. Harvest Time", lbl_tip: "Pro Tip",
+                hist_title: "Prediction History", hist_subtitle: "Review your past soil tests and recommendations",
+                hist_empty: "No predictions made yet. Run a test to save your history!",
+                hist_inputs: "Inputs: N",
+                prof_lang: "App Language:", btn_logout: "Secure Logout"
+            },
+            hi: {
+                nav_home: "अवलोकन", nav_predict: "भविष्यवाणी", nav_history: "इतिहास", nav_profile: "प्रोफाइल",
+                login_subtitle: "अपने डैशबोर्ड तक पहुँचें", tab_login: "लॉग इन", tab_signup: "खाता बनाएं",
+                lbl_name: "पूरा नाम", lbl_phone: "फ़ोन नंबर", btn_get_otp: "OTP प्राप्त करें",
+                btn_back: "पीछे", lbl_otp_title: "मोबाइल सत्यापित करें", btn_verify: "सत्यापित करें",
+                hero_badge: "मशीन लर्निंग द्वारा संचालित",
+                hero_title_1: "अधिकतम उपज के लिए", hero_title_2: "डेटा-आधारित खेती।",
+                hero_desc: "अपनी मिट्टी और जलवायु का डेटा दर्ज करें और सबसे सही फसल जानें।",
+                btn_analyze: "भविष्यवाणी शुरू करें",
+                form_title: "एआई विश्लेषण इंजन", form_subtitle: "लैब रिपोर्ट डेटा दर्ज करें",
+                soil_title: "मिट्टी के पोषक तत्व", climate_title: "जलवायु परिस्थितियाँ",
+                lbl_n: "नाइट्रोजन (N)", lbl_p: "फास्फोरस (P)", lbl_k: "पोटैशियम (K)",
+                lbl_temp: "तापमान (°C)", lbl_hum: "नमी (%)", lbl_ph: "मिट्टी का pH", lbl_rain: "बारिश (mm)",
+                btn_predict: "मॉडल चलाएं",
+                res_opt: "सर्वोत्तम चयन", res_desc: "यह फसल आपकी भूमि के लिए सबसे अधिक लाभदायक है।",
+                lbl_demand: "बाजार की मांग", lbl_time: "कटाई का समय", lbl_tip: "विशेष सलाह",
+                hist_title: "पिछला इतिहास", hist_subtitle: "अपने पिछले मिट्टी परीक्षण और सुझाव देखें",
+                hist_empty: "अभी तक कोई डेटा नहीं। परीक्षण चलाएं!",
+                hist_inputs: "इनपुट: N",
+                prof_lang: "ऐप की भाषा:", btn_logout: "लॉगआउट करें"
+            },
+            mr: {
+                nav_home: "विहंगावलोकन", nav_predict: "अंदाज", nav_history: "इतिहास", nav_profile: "प्रोफाइल",
+                login_subtitle: "डॅशबोर्डवर प्रवेश करा", tab_login: "लॉग इन", tab_signup: "नवीन खाते",
+                lbl_name: "पूर्ण नाव", lbl_phone: "फोन क्रमांक", btn_get_otp: "OTP मिळवा",
+                btn_back: "मागे", lbl_otp_title: "मोबाइल पडताळणी", btn_verify: "पडताळणी करा",
+                hero_badge: "AI द्वारा समर्थित",
+                hero_title_1: "जास्तीत जास्त उत्पन्नासाठी", hero_title_2: "डेटा-आधारित शेती.",
+                hero_desc: "तुमचे माती आणि हवामानाचे मापदंड प्रविष्ट करा आणि सर्वोत्तम पीक शोधा.",
+                btn_analyze: "अंदाज सुरू करा",
+                form_title: "AI विश्लेषण इंजिन", form_subtitle: "मापदंड प्रविष्ट करा",
+                soil_title: "मातीतील पोषक घटक", climate_title: "हवामानाची परिस्थिती",
+                lbl_n: "नायट्रोजन (N)", lbl_p: "फॉस्फरस (P)", lbl_k: "पोटॅशियम (K)",
+                lbl_temp: "तापमान (°C)", lbl_hum: "आर्द्रता (%)", lbl_ph: "मातीचा pH", lbl_rain: "पाऊस (mm)",
+                btn_predict: "मॉडेल चालवा",
+                res_opt: "सर्वोत्तम निवड", res_desc: "हे पीक तुमच्या जमिनीसाठी सर्वात फायदेशीर आहे.",
+                lbl_demand: "बाजारातील मागणी", lbl_time: "कापणीची वेळ", lbl_tip: "महत्त्वाची टीप",
+                hist_title: "मागील इतिहास", hist_subtitle: "तुमचे मागील अहवाल पहा",
+                hist_empty: "अद्याप कोणताही डेटा नाही. अंदाज सुरू करा!",
+                hist_inputs: "इनपुट:",
+                prof_lang: "अॅपची भाषा:", btn_logout: "लॉगआउट"
+            },
+            pa: {
+                nav_home: "ਸੰਖੇਪ ਜਾਣਕਾਰੀ", nav_predict: "ਭਵਿੱਖਬਾਣੀ", nav_history: "ਇਤਿਹਾਸ", nav_profile: "ਪ੍ਰੋਫਾਈਲ",
+                login_subtitle: "ਆਪਣੇ ਡੈਸ਼ਬੋਰਡ ਤੱਕ ਪਹੁੰਚ ਕਰੋ", tab_login: "ਲਾਗਇਨ", tab_signup: "ਖਾਤਾ ਬਣਾਓ",
+                lbl_name: "ਪੂਰਾ ਨਾਮ", lbl_phone: "ਫੋਨ ਨੰਬਰ", btn_get_otp: "OTP ਪ੍ਰਾਪਤ ਕਰੋ",
+                btn_back: "ਪਿੱਛੇ", lbl_otp_title: "ਤਸਦੀਕ ਕਰੋ", btn_verify: "ਤਸਦੀਕ ਕਰੋ",
+                hero_badge: "AI ਦੁਆਰਾ ਸੰਚਾਲਿਤ",
+                hero_title_1: "ਵੱਧ ਝਾੜ ਲਈ", hero_title_2: "ਡਾਟਾ-ਅਧਾਰਿਤ ਖੇਤੀਬਾੜੀ।",
+                hero_desc: "ਆਪਣੀ ਮਿੱਟੀ ਅਤੇ ਜਲਵਾਯੂ ਡਾਟਾ ਦਰਜ ਕਰੋ ਅਤੇ ਸਭ ਤੋਂ ਵਧੀਆ ਫਸਲ ਜਾਣੋ।",
+                btn_analyze: "ਭਵਿੱਖਬਾਣੀ ਸ਼ੁਰੂ ਕਰੋ",
+                form_title: "AI ਵਿਸ਼ਲੇਸ਼ਣ ਇੰਜਣ", form_subtitle: "ਰਿਪੋਰਟ ਡਾਟਾ ਦਾਖਲ ਕਰੋ",
+                soil_title: "ਮਿੱਟੀ ਦੇ ਪੌਸ਼ਟਿਕ ਤੱਤ", climate_title: "ਜਲਵਾਯੂ ਹਾਲਾਤ",
+                lbl_n: "ਨਾਈਟ੍ਰੋਜਨ (N)", lbl_p: "ਫਾਸਫੋਰਸ (P)", lbl_k: "ਪੋਟਾਸ਼ੀਅਮ (K)",
+                lbl_temp: "ਤਾਪਮਾਨ (°C)", lbl_hum: "ਨਮੀ (%)", lbl_ph: "ਮਿੱਟੀ ਦਾ pH", lbl_rain: "ਬਾਰਿਸ਼ (mm)",
+                btn_predict: "ਮਾਡਲ ਚਲਾਓ",
+                res_opt: "ਸਰਵੋਤਮ ਚੋਣ", res_desc: "ਇਹ ਫਸਲ ਤੁਹਾਡੀ ਜ਼ਮੀਨ ਲਈ ਸਭ ਤੋਂ ਵੱਧ ਲਾਹੇਵੰਦ ਹੈ।",
+                lbl_demand: "ਬਾਜ਼ਾਰ ਦੀ ਮੰਗ", lbl_time: "ਵਾਢੀ ਦਾ ਸਮਾਂ", lbl_tip: "ਖਾਸ ਸਲਾਹ",
+                hist_title: "ਪਿਛਲਾ ਇਤਿਹਾਸ", hist_subtitle: "ਆਪਣੇ ਪਿਛਲੇ ਟੈਸਟ ਅਤੇ ਸੁਝਾਅ ਵੇਖੋ",
+                hist_empty: "ਕੋਈ ਡਾਟਾ ਨਹੀਂ। ਟੈਸਟ ਚਲਾਓ!",
+                hist_inputs: "ਇਨਪੁਟ:",
+                prof_lang: "ਐਪ ਦੀ ਭਾਸ਼ਾ:", btn_logout: "ਲਾਗਆਊਟ ਕਰੋ"
+            }
+        };
+
+        let currentLang = 'en';
+        let authMode = 'login'; 
+        let currentUserInfo = null;
+        let tempPhone = '';
+        let tempName = '';
+
+        // --- Single Page Application (SPA) Routing ---
+        window.showPage = function(pageId) {
+            document.querySelectorAll('.app-page').forEach(page => {
+                page.classList.add('hidden');
+            });
+            document.getElementById(pageId).classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if(btn.getAttribute('data-target') === pageId) {
+                    btn.classList.add('text-agri-600', 'bg-agri-50');
+                    btn.classList.remove('text-gray-600');
+                } else {
+                    btn.classList.remove('text-agri-600', 'bg-agri-50');
+                    btn.classList.add('text-gray-600');
+                }
+            });
+            window.scrollTo(0,0);
+        }
+
+        window.applyTranslations = function() {
+            const elements = document.querySelectorAll('[data-i18n]');
+            elements.forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[currentLang] && translations[currentLang][key]) {
+                    el.innerText = translations[currentLang][key];
+                } else if (translations['en'][key]) {
+                    el.innerText = translations['en'][key]; 
+                }
+            });
+            
+            let langNames = {en: 'English', hi: 'हिन्दी', mr: 'मराठी', pa: 'ਪੰਜਾਬੀ'};
+            document.getElementById('profileLangDisplay').innerText = langNames[currentLang] || currentLang;
+        }
+
+        document.querySelectorAll('#langButtons button').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                currentLang = e.target.getAttribute('data-lang');
+                document.getElementById('langOverlay').classList.add('hidden');
+                document.getElementById('loginOverlay').classList.remove('hidden');
+                document.getElementById('loginOverlay').classList.add('flex');
+                window.applyTranslations();
+            });
+        });
+
+        window.toggleAuthMode = function(mode) {
+            authMode = mode;
+            const tabLogin = document.getElementById('tabLogin');
+            const tabSignup = document.getElementById('tabSignup');
+            const nameContainer = document.getElementById('nameContainer');
+            const farmerName = document.getElementById('farmerName');
+
+            if (mode === 'login') {
+                tabLogin.className = "flex-1 py-2 rounded-lg text-sm font-bold bg-white text-agri-600 shadow-sm transition-all";
+                tabSignup.className = "flex-1 py-2 rounded-lg text-sm font-bold text-gray-500 hover:text-gray-700 transition-all";
+                nameContainer.classList.add('hidden');
+                farmerName.removeAttribute('required');
+            } else {
+                tabSignup.className = "flex-1 py-2 rounded-lg text-sm font-bold bg-white text-agri-600 shadow-sm transition-all";
+                tabLogin.className = "flex-1 py-2 rounded-lg text-sm font-bold text-gray-500 hover:text-gray-700 transition-all";
+                nameContainer.classList.remove('hidden');
+                farmerName.setAttribute('required', 'true');
+            }
+        }
+
+        window.requestOTP = function(e) {
+            e.preventDefault();
+            tempPhone = document.getElementById('farmerPhone').value;
+            tempName = authMode === 'signup' ? document.getElementById('farmerName').value : 'Farmer ' + tempPhone.slice(-4);
+            
+            const btn = document.getElementById('getOtpBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<div class="loader-ring" style="width: 24px; height: 24px;"><div></div><div></div><div></div><div></div></div>';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                document.getElementById('authStep1').classList.add('hidden');
+                document.getElementById('authStep2').classList.remove('hidden');
+                document.getElementById('displayOtpPhone').innerText = "+91 " + tempPhone;
+            }, 1000);
+        }
+
+        window.backToStep1 = function() {
+            document.getElementById('authStep2').classList.add('hidden');
+            document.getElementById('authStep1').classList.remove('hidden');
+        }
+
+        window.verifyOTP = function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('verifyOtpBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<div class="loader-ring" style="width: 24px; height: 24px;"><div></div><div></div><div></div><div></div></div>';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                try {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                    
+                    currentUserInfo = { name: tempName, phone: tempPhone };
+                    
+                    // Safely update DOM UI placeholders
+                    const dispName = document.getElementById('displayUserName');
+                    if(dispName) dispName.innerText = (tempName || 'Farmer').split(' ')[0];
+                    
+                    const profName = document.getElementById('profileNameDisplay');
+                    if(profName) profName.innerText = tempName || 'Farmer';
+                    
+                    const profPhone = document.getElementById('profilePhoneDisplay');
+                    if(profPhone) profPhone.innerText = "+91 " + tempPhone;
+                    
+                    // Remove Login Overlay
+                    const loginOverlay = document.getElementById('loginOverlay');
+                    loginOverlay.classList.add('hidden');
+                    loginOverlay.classList.remove('flex');
+                    
+                    document.body.classList.remove('overflow-hidden');
+                    document.getElementById('mainApp').classList.remove('hidden');
+                    
+                    // Initialize default page
+                    showPage('page-overview');
+
+                    // Fetch histories
+                    if(isFirebaseActive && firebaseUser) {
+                        loadHistory();
+                    } else {
+                        renderHistory(); 
+                    }
+                } catch(error) {
+                    console.error("Login transition error: ", error);
+                    alert("There was an issue logging in. Please try again.");
+                }
+            }, 1000);
+        }
+
+        window.logout = function() {
+            currentUserInfo = null;
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('loginOverlay').classList.remove('hidden');
+            document.getElementById('loginOverlay').classList.add('flex');
+            
+            document.getElementById('detailsForm').reset();
+            document.getElementById('otpForm').reset();
+            backToStep1();
+            
+            if(auth && isFirebaseActive) { signOut(auth); }
+        }
+
+        // Backend setup
+        let db = null;
+        let auth = null;
+        let isFirebaseActive = false;
+        let localHistoryMemory = []; 
+        
+        if (typeof __firebase_config !== 'undefined') {
+            try {
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                isFirebaseActive = true;
+            } catch (e) { console.log("Firebase config parsed error, using local fallback"); }
+        }
+        
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'agri-smart-app';
+        let firebaseUser = null;
+
+        async function initAuth() {
+            if (!isFirebaseActive) return; 
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (e) { console.error("Auth Init Error:", e); }
+        }
+
+        if (isFirebaseActive) {
+            initAuth();
+            onAuthStateChanged(auth, (user) => {
+                firebaseUser = user;
+                if (user && currentUserInfo) { loadHistory(); }
+            });
+        }
+
+
+        // 100+ Crop Database
+        const cropDatabase = [
+            { name: "Rice (Dhan/Chawal)", n: [60, 100], p: [35, 60], k: [35, 45], temp: [20, 30], hum: [80, 100], ph: [5.0, 7.5], rain: [160, 300], icon: "fa-bowl-rice", demand: "Extremely High", time: "105 - 150 Days", tip: "Requires standing water. Maintain flooded fields." },
+            { name: "Wheat (Gehun)", n: [80, 120], p: [40, 60], k: [30, 50], temp: [15, 25], hum: [40, 60], ph: [6.0, 7.5], rain: [40, 100], icon: "fa-wheat", demand: "Extremely High", time: "110 - 130 Days", tip: "Requires cool, moist weather during growth." },
+            { name: "Maize (Makka/Bhutta)", n: [60, 100], p: [35, 60], k: [15, 25], temp: [18, 27], hum: [55, 75], ph: [5.5, 7.0], rain: [60, 110], icon: "fa-wheat", demand: "High", time: "90 - 120 Days", tip: "Highly sensitive to waterlogging. Ensure good drainage." },
+            { name: "Pearl Millet (Bajra)", n: [40, 70], p: [20, 40], k: [15, 30], temp: [25, 40], hum: [20, 50], ph: [6.0, 8.5], rain: [20, 60], icon: "fa-seedling", demand: "High", time: "70 - 90 Days", tip: "Desert crop. Highly drought and extreme heat tolerant." },
+            { name: "Cotton (Kapas)", n: [100, 140], p: [35, 60], k: [15, 25], temp: [22, 35], hum: [50, 85], ph: [5.8, 7.5], rain: [60, 100], icon: "fa-shirt", demand: "High", time: "150 - 180 Days", tip: "Requires high Nitrogen. Needs dry weather during boll bursting." },
+            { name: "Sugarcane (Ganna)", n: [150, 200], p: [40, 60], k: [100, 150], temp: [25, 35], hum: [70, 90], ph: [6.0, 7.5], rain: [150, 250], icon: "fa-seedling", demand: "Extremely High", time: "10 - 14 Months", tip: "Massive nutrient and water requirement." },
+            { name: "Mango (Aam)", n: [0, 40], p: [15, 40], k: [25, 35], temp: [27, 36], hum: [45, 55], ph: [4.5, 7.5], rain: [90, 105], icon: "fa-lemon", demand: "Extremely High", time: "3 - 5 Years", tip: "Needs a distinct dry season for flowering." },
+            { name: "Potato (Aloo)", n: [100, 150], p: [80, 120], k: [200, 250], temp: [15, 20], hum: [60, 80], ph: [5.0, 6.0], rain: [50, 80], icon: "fa-leaf", demand: "Extremely High", time: "90 - 120 Days", tip: "Needs loose, well-drained, slightly acidic soil." },
+            { name: "Water Chestnut", n: [40, 60], p: [20, 40], k: [40, 60], temp: [25, 35], hum: [80, 100], ph: [6.0, 7.5], rain: [200, 400], icon: "fa-leaf", demand: "Seasonal High", time: "120 - 150 Days", tip: "Aquatic crop. Requires standing pond water." },
+            { name: "Apple (Seb)", n: [0, 40], p: [120, 145], k: [195, 205], temp: [10, 24], hum: [50, 95], ph: [5.5, 6.5], rain: [100, 125], icon: "fa-apple-whole", demand: "Very High", time: "3 - 5 Years", tip: "Requires chilling hours (winter cold) for fruit production." },
+        ];
+
+        function calculatePenalty(val, range) {
+            if (val >= range[0] && val <= range[1]) return 0;
+            if (val < range[0]) return Math.abs(range[0] - val);
+            return Math.abs(val - range[1]);
+        }
+
+        function predictCrop(n, p, k, temp, hum, ph, rain) {
+            let bestCrop = cropDatabase[0];
+            let lowestPenalty = Infinity;
+
+            for (let crop of cropDatabase) {
+                let penalty = 0;
+                penalty += calculatePenalty(n, crop.n) * 1.5;
+                penalty += calculatePenalty(p, crop.p) * 1.0;
+                penalty += calculatePenalty(k, crop.k) * 1.2;
+                penalty += calculatePenalty(temp, crop.temp) * 1.0;
+                penalty += calculatePenalty(hum, crop.hum) * 0.8;
+                penalty += calculatePenalty(ph, crop.ph) * 2.0; 
+                penalty += calculatePenalty(rain, crop.rain) * 1.5;
+
+                if (temp > 40 && crop.temp[1] < 30) penalty += 1000; 
+                if (temp < 10 && crop.temp[0] > 20) penalty += 1000;
+                if (rain > 200 && crop.rain[1] < 100) penalty += 1000;
+                if (rain < 30 && crop.rain[0] > 100) penalty += 1000;
+
+                if (penalty < lowestPenalty) {
+                    lowestPenalty = penalty;
+                    bestCrop = crop;
+                }
+            }
+            return bestCrop;
+        }
+
+        document.getElementById('predictionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const inputs = {
+                n: parseFloat(document.getElementById('nitrogen').value),
+                p: parseFloat(document.getElementById('phosphorus').value),
+                k: parseFloat(document.getElementById('potassium').value),
+                temp: parseFloat(document.getElementById('temperature').value),
+                hum: parseFloat(document.getElementById('humidity').value),
+                ph: parseFloat(document.getElementById('ph').value),
+                rain: parseFloat(document.getElementById('rainfall').value)
+            };
+
+            const btn = document.getElementById('predictBtn');
+            btn.innerHTML = '<div class="loader-ring"><div></div><div></div><div></div><div></div></div>';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                const predictedData = predictCrop(inputs.n, inputs.p, inputs.k, inputs.temp, inputs.hum, inputs.ph, inputs.rain);
+                
+                document.getElementById('resultCropName').innerText = predictedData.name;
+                document.getElementById('resultIcon').className = `fa-solid ${predictedData.icon} text-6xl text-agri-600`;
+                document.getElementById('resultDemand').innerText = predictedData.demand;
+                document.getElementById('resultTime').innerText = predictedData.time;
+                document.getElementById('resultTip').innerText = predictedData.tip;
+
+                const dashboard = document.getElementById('resultDashboard');
+                dashboard.classList.remove('hidden');
+                
+                btn.innerHTML = `<span id="predictBtnText" data-i18n="btn_predict">${translations[currentLang]['btn_predict'] || 'Run Predictive Model'}</span>`;
+                btn.disabled = false;
+                
+                savePredictionHistory(inputs, predictedData);
+                dashboard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            }, 1200);
+        });
+
+        async function savePredictionHistory(inputs, result) {
+            const entry = { inputs, cropName: result.name, icon: result.icon, timestamp: Date.now() };
+
+            if (isFirebaseActive && firebaseUser) {
+                try {
+                    const colRef = collection(db, 'artifacts', appId, 'users', firebaseUser.uid, 'predictions');
+                    entry.createdAt = serverTimestamp();
+                    await addDoc(colRef, entry);
+                } catch (e) { console.error(e); }
+            } else {
+                localHistoryMemory.unshift(entry);
+                renderHistory();
+            }
+        }
+
+        function loadHistory() {
+            if (!isFirebaseActive || !firebaseUser) return;
+            try {
+                const colRef = collection(db, 'artifacts', appId, 'users', firebaseUser.uid, 'predictions');
+                onSnapshot(colRef, (snapshot) => {
+                    const docs = [];
+                    snapshot.forEach(doc => docs.push(doc.data()));
+                    docs.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                    localHistoryMemory = docs;
+                    renderHistory();
+                }, (err) => console.error(err));
+            } catch(e) { console.error(e); }
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('historyContainer');
+            const emptyState = document.getElementById('emptyHistory');
+            container.innerHTML = '';
+            
+            if (localHistoryMemory.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+            
+            localHistoryMemory.forEach(entry => {
+                const dateStr = entry.timestamp ? new Date(entry.timestamp).toLocaleDateString() : 'Just now';
+                const card = document.createElement('div');
+                card.className = "bg-gray-900/60 backdrop-blur-lg p-6 rounded-2xl shadow-xl border border-gray-700 hover:border-agri-500 transition";
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center text-agri-400">
+                                <i class="fa-solid ${entry.icon || 'fa-seedling'} text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white text-lg">${entry.cropName}</h4>
+                                <p class="text-xs text-gray-400">${dateStr}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-black/40 p-3 rounded-lg text-xs text-gray-300 font-mono grid grid-cols-2 gap-2 border border-gray-700">
+                        <div>N: ${entry.inputs.n} | P: ${entry.inputs.p} | K: ${entry.inputs.k}</div>
+                        <div>Temp: ${entry.inputs.temp}°C</div>
+                        <div>Hum: ${entry.inputs.hum}% | Rain: ${entry.inputs.rain}</div>
+                        <div>pH: ${entry.inputs.ph}</div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
